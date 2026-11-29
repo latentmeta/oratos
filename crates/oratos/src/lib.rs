@@ -23,5 +23,7 @@ pub use html::{
     HtmlPage, ImageInfo, JsonLdBlock, LinkInfo, LoadOptions,
 };
 pub use report::{
-    format_console, format_html, format_json, format_markdown, format_sarif, ReportFormat,
+    category_badge_svg, flat_badge_svg, format_console, format_html, format_json, format_markdown,
+    format_sarif, overall_badge_svg, score_color, score_shields_color, shields_endpoint_json,
+    static_shields_url, write_badges, ReportFormat,
 };

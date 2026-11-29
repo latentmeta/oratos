@@ -61,3 +61,59 @@ fn unknown_format_fails() {
         .assert()
         .failure();
 }
+
+#[test]
+fn audit_badge_output_writes_svg_file() {
+    let site = workspace_root().join("examples/static_site");
+    let dir = tempfile::tempdir().unwrap();
+    let badge = dir.path().join("oratos.svg");
+
+    oratos()
+        .args([
+            "audit",
+            site.to_str().unwrap(),
+            "--badge-output",
+            badge.to_str().unwrap(),
+        ])
+        .assert()
+        .success()
+        .stderr(predicate::str::contains("badge:"));
+
+    let body = std::fs::read_to_string(&badge).unwrap();
+    assert!(body.contains("<svg"));
+    assert!(body.contains("oratos"));
+    assert!(body.contains("/100"));
+    assert!(body.contains("aria-label=\"oratos:"));
+}
+
+#[test]
+fn audit_badge_output_directory_writes_all_artifacts() {
+    let site = workspace_root().join("examples/static_site");
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir.path().join("badges");
+
+    oratos()
+        .args([
+            "audit",
+            site.to_str().unwrap(),
+            "--badge-output",
+            out.to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+
+    assert!(out.join("oratos.svg").is_file());
+    assert!(out.join("oratos-seo.svg").is_file());
+    assert!(out.join("oratos-accessibility.svg").is_file());
+    assert!(out.join("oratos-structured.svg").is_file());
+    assert!(out.join("oratos-llm.svg").is_file());
+    assert!(out.join("oratos-shields.json").is_file());
+    assert!(out.join("oratos-shields.md").is_file());
+
+    let json: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("oratos-shields.json")).unwrap())
+            .unwrap();
+    assert_eq!(json["schemaVersion"], 1);
+    assert_eq!(json["label"], "oratos");
+    assert!(json["message"].as_str().unwrap().ends_with("/100"));
+}

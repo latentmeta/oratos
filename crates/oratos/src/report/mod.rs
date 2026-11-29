@@ -1,11 +1,16 @@
 //! Report formatters for Oratos audit results.
 
+mod badge;
 mod console;
 mod html;
 mod json;
 mod markdown;
 mod sarif;
 
+pub use badge::{
+    category_badge_svg, flat_badge_svg, overall_badge_svg, score_color, score_shields_color,
+    shields_endpoint_json, static_shields_url, write_badges,
+};
 pub use console::format_console;
 pub use html::format_html;
 pub use json::format_json;

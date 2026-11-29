@@ -78,6 +78,7 @@ mix oratos.audit ./priv/static --format sarif --output reports/oratos.sarif
 mix oratos.audit ./priv/static --format json --output reports/oratos.json
 mix oratos.audit ./priv/static --changed-only
 mix oratos.audit ./priv/static --config oratos.toml
+mix oratos.audit ./priv/static --badge-output docs/badges
 ```
 
 Useful flags:
@@ -89,6 +90,7 @@ Useful flags:
 | `--format console\|json\|markdown\|html\|sarif` | Report format |
 | `--output PATH` | Write report to a file |
 | `--changed-only` | Only HTML changed in `git diff HEAD` |
+| `--badge-output PATH` | Write score SVG badge(s) (`.svg` file or directory) |
 | `--config PATH` | Load `oratos.toml` (ignore rules, crawl, defaults) |
 | `--crawl` | Multi-page crawl when the target is a URL |
 
@@ -125,6 +127,7 @@ fail_under = 85
 strict = false
 ignore_rules = ["seo.missing-twitter-card"]
 changed_only = false
+# badge_output = "docs/badges"
 
 [crawl]
 enabled = false
