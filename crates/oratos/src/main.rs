@@ -8,7 +8,7 @@ use clap::{Parser, Subcommand};
 use oratos::{
     apply_ignore_rules, audit_pages, generate_html_remediation_prompt, generate_llms_txt,
     generate_metadata_recommendations, generate_phoenix_remediation_prompt, load_pages,
-    CrawlOptions, LoadOptions, OratosConfig, ReportFormat, Severity,
+    write_badges, CrawlOptions, LoadOptions, OratosConfig, ReportFormat, Severity,
 };
 use tracing_subscriber::EnvFilter;
 
@@ -46,6 +46,9 @@ enum Commands {
         /// Only audit HTML files changed in git (local directory targets)
         #[arg(long)]
         changed_only: bool,
+        /// Write score badge SVG(s): a `.svg` file (overall) or a directory (overall + categories)
+        #[arg(long, value_name = "PATH")]
+        badge_output: Option<PathBuf>,
     },
     Generate {
         #[command(subcommand)]
@@ -113,6 +116,7 @@ async fn run() -> Result<ExitCode> {
             strict,
             crawl,
             changed_only,
+            badge_output,
         } => {
             run_audit(AuditOptions {
                 target: &target,
@@ -122,6 +126,7 @@ async fn run() -> Result<ExitCode> {
                 strict,
                 crawl,
                 changed_only,
+                badge_output: badge_output.as_deref(),
                 config_path: cli.config.as_deref(),
             })
             .await
@@ -139,6 +144,7 @@ struct AuditOptions<'a> {
     strict: bool,
     crawl: bool,
     changed_only: bool,
+    badge_output: Option<&'a Path>,
     config_path: Option<&'a Path>,
 }
 
@@ -161,6 +167,12 @@ async fn run_audit(opts: AuditOptions<'_>) -> Result<ExitCode> {
     let fail_under = opts.fail_under.or(cfg.audit.fail_under);
     let strict = opts.strict || cfg.audit.strict.unwrap_or(false);
     let changed_only = opts.changed_only || cfg.audit.changed_only;
+    let badge_output = opts.badge_output.map(PathBuf::from).or_else(|| {
+        cfg.audit
+            .badge_output
+            .as_ref()
+            .map(|p| PathBuf::from(p.as_str()))
+    });
 
     let report_format = ReportFormat::parse(format).with_context(|| {
         format!("unknown format: {format}. Use console, json, markdown, html, or sarif")
@@ -196,6 +208,11 @@ async fn run_audit(opts: AuditOptions<'_>) -> Result<ExitCode> {
 
     let mut report = audit_pages(opts.target, &pages);
     apply_ignore_rules(&mut report, &cfg.audit.ignore_rules);
+
+    if let Some(badge_path) = badge_output.as_deref() {
+        write_badges(badge_path, &report.scores)
+            .with_context(|| format!("failed to write badges to {}", badge_path.display()))?;
+    }
 
     let rendered = report_format.render(&report);
     write_output(opts.output, &rendered)?;

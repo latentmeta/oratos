@@ -47,3 +47,49 @@ oratos audit ./dist --format sarif --output report.sarif
 
 If you want to upload SARIF to GitHub code scanning, you can add a step using `github/codeql-action/upload-sarif@v4`.
 
+## Score badges
+
+Oratos can emit **self-contained SVG badges** (shields-style layout, no CDN) after an audit. Badges are opt-in and independent of `--format` / `--output`, so you can emit SARIF for CI and still write a badge for the README.
+
+```bash
+# Overall badge only
+oratos audit ./dist --badge-output docs/badges/oratos.svg
+
+# Directory: overall + category SVGs + shields sidecar
+oratos audit ./dist --badge-output docs/badges
+```
+
+Directory mode writes:
+
+| File | Contents |
+|------|----------|
+| `oratos.svg` | Overall score |
+| `oratos-seo.svg` | SEO |
+| `oratos-accessibility.svg` | Accessibility |
+| `oratos-structured.svg` | Structured data |
+| `oratos-llm.svg` | LLM readiness |
+| `oratos-shields.json` | [shields.io endpoint](https://shields.io/badges/endpoint-badge) JSON (`schemaVersion: 1`) |
+| `oratos-shields.md` | Ready-to-paste markdown (local SVG + static shields URL) |
+
+Embed a committed local badge in Markdown:
+
+```markdown
+![Oratos](docs/badges/oratos.svg)
+```
+
+### shields.io (optional)
+
+**Static URL** — score baked into the URL (printed to stderr when badges are written; also in `oratos-shields.md`):
+
+```markdown
+![Oratos](https://img.shields.io/badge/oratos-85%2F100-brightgreen)
+```
+
+**Dynamic endpoint** — host `oratos-shields.json` at a stable HTTPS URL (GitHub Pages, gist, etc.), then:
+
+```markdown
+![Oratos](https://img.shields.io/endpoint?url=https://USER.github.io/REPO/oratos-shields.json)
+```
+
+Local SVGs are best for private forges and air-gapped docs; no shields.io dependency is required for the primary path.
+

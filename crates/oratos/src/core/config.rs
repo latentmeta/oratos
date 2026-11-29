@@ -25,6 +25,8 @@ pub struct AuditConfig {
     /// When true, only audit HTML files changed in git (local targets).
     #[serde(default)]
     pub changed_only: bool,
+    /// Write score badge SVG(s) to this path (file ending in `.svg`, or a directory).
+    pub badge_output: Option<String>,
 }
 
 /// HTTP crawl and discovery options (URL targets).

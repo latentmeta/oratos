@@ -62,6 +62,26 @@ Upload the report as a workflow artifact (or feed it to GitHub Code Scanning whe
     if-no-files-found: error
 ```
 
+## Score badges in CI
+
+Regenerate committed badges (or upload them as artifacts) in the same job as the audit. `--badge-output` is independent of `--format`:
+
+```yaml
+- name: Oratos audit + badges
+  run: |
+    oratos audit ./priv/static \
+      --format sarif --output oratos.sarif \
+      --badge-output docs/badges
+
+- name: Upload Oratos badges
+  uses: actions/upload-artifact@v4
+  with:
+    name: oratos-badges
+    path: docs/badges/
+```
+
+Optionally commit regenerated SVGs so the README embed stays current, or host `oratos-shields.json` (written next to the SVGs) for a [shields.io endpoint](https://shields.io/badges/endpoint-badge) badge. See [reports.md](reports.md#score-badges).
+
 For human-readable PR review, add a JSON or HTML report the same way:
 
 ```yaml

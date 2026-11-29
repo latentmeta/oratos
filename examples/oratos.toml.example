@@ -9,6 +9,8 @@ ignore_rules = [
   "seo.missing-twitter-card",
 ]
 changed_only = false
+# badge_output = "docs/badges"          # directory → overall + category SVGs + shields JSON
+# badge_output = "docs/badges/oratos.svg"  # single overall SVG
 
 [crawl]
 enabled = false

@@ -17,6 +17,7 @@ strict = false
 format = "console"   # console | json | markdown | html | sarif
 ignore_rules = ["seo.missing-twitter-card"]
 changed_only = false
+# badge_output = "docs/badges"
 ```
 
 | Key | Description |
@@ -26,8 +27,9 @@ changed_only = false
 | `format` | Default report format |
 | `ignore_rules` | Suppress findings with these `rule_id`s |
 | `changed_only` | Only audit HTML files changed in `git diff HEAD` (directory targets) |
+| `badge_output` | Write score badge SVG(s) to a `.svg` file (overall) or a directory (overall + categories + shields sidecar) |
 
-CLI equivalents: `--fail-under`, `--strict`, `--format`, `--changed-only`.
+CLI equivalents: `--fail-under`, `--strict`, `--format`, `--changed-only`, `--badge-output`.
 
 ## Crawl section (URL targets)
 
