@@ -155,7 +155,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/architecture.md) for module layout. Upgrading from v0.2 split crates? See [v0.3.0 release notes](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.0.md#upgrade-from-v020). Latest patch notes: [v0.3.3](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.3.md).
+See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/architecture.md) for module layout. Upgrading from v0.2 split crates? See [v0.3.0 release notes](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.3.0.md#upgrade-from-v020). Latest patch notes: [v0.3.3](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.3.3.md).
 
 ## Documentation
 
