@@ -33,6 +33,12 @@ CLI audit, reports, generators, crates.io, GitHub releases, CI with coverage gat
 - Security: `h2` 0.4.19 (`RUSTSEC-2026-0258`)
 - Docs: Phoenix Hex usage, mise `tool_alias`, PyPI Trusted Publishing
 
+## v0.3.3 (shipped 2026-11-29)
+
+- Score badges: `--badge-output` / `[audit] badge_output` (local SVG + shields.io endpoint JSON)
+- Security: lockfile refresh for `rustls`, `rustls-webpki`, `webpki-roots`, `url`, `quinn-*`, `tokio`, `rustix`
+- Later: GitHub Action to publish `oratos-shields.json` for dynamic shields.io badges
+
 ## v0.4.0 (planned)
 
 - LLM provider trait wired to CLI (`[llm]` config)

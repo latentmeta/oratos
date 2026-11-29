@@ -9,6 +9,7 @@ defmodule Mix.Tasks.Oratos.Audit do
       mix oratos.audit ./priv/static --fail-under 85
       mix oratos.audit ./priv/static --strict --format sarif --output reports/oratos.sarif
       mix oratos.audit ./priv/static --changed-only
+      mix oratos.audit ./priv/static --badge-output docs/badges
 
   When no target is given, defaults to `./priv/static` if that directory exists,
   otherwise `./dist`.

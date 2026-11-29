@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.3] - 2026-11-29
+
+### Added
+
+- **Score badges:** `oratos audit --badge-output <PATH>` writes self-contained, shields-style SVG badges (no CDN) after ignore rules are applied; independent of `--format` / `--output`
+  - `PATH` ending in `.svg` writes the overall badge only
+  - any other `PATH` is a directory: `oratos.svg`, `oratos-seo.svg`, `oratos-accessibility.svg`, `oratos-structured.svg`, `oratos-llm.svg`, plus `oratos-shields.json` ([shields.io endpoint](https://shields.io/badges/endpoint-badge), `schemaVersion` 1) and `oratos-shields.md` (paste-ready snippet)
+  - color bands: ≥80 green, ≥50 yellow, otherwise red; a static `img.shields.io` URL is printed to stderr
+- `oratos.toml` key `[audit] badge_output`; the CLI flag takes precedence
+- Public library API: `write_badges`, `overall_badge_svg`, `category_badge_svg`, `flat_badge_svg`, `score_color`, `score_shields_color`, `shields_endpoint_json`, `static_shields_url`
+- Docs: score badge sections in [reports](docs/reports.md) and [CI](docs/ci.md); `badge_output` in [configuration](docs/configuration.md)
+
+### Fixed
+
+- Security: refresh `Cargo.lock` to clear all open RustSec advisories (`cargo audit` and `cargo deny` clean):
+  - `rustls` 0.23.40 → 0.23.46 (RUSTSEC-2026-0285, -0346, -0348, -0349)
+  - `rustls-webpki` 0.103.13 → 0.103.17 (RUSTSEC-2026-0382)
+  - `webpki-roots` 1.0.7 → 1.0.12 (RUSTSEC-2026-0381)
+  - `url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592)
+  - `quinn-proto` 0.11.16 → 0.11.19 (RUSTSEC-2026-0338, -0339, -0340, -0341, -0342, -0523, -0524) and `quinn-udp` 0.5.14 → 0.5.16 (RUSTSEC-2026-0538)
+  - `tokio` 1.52.3 → 1.54.1 (RUSTSEC-2026-0386, unsound `AsyncFd`) and `rustix` 1.1.4 → 1.1.6 (RUSTSEC-2026-0486)
+  - `chacha20` 0.10.1 (yanked) → 0.10.2
+
+### Changed
+
+- Report `core_version` is now `0.3.3`
+
 ## [0.3.2] - 2026-08-24
 
 ### Added

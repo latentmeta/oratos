@@ -12,7 +12,7 @@
 
 Oratos audits and improves websites without owning your workflow. It works on local HTML directories, static exports, and live URLs — useful in CI/CD like Credo, Sobelow, Ruff, or Lighthouse CI.
 
-**v0.3.2** ships as a single Rust crate (CLI + library modules) with multi-ecosystem install paths that do **not** require Rust. API docs on [docs.rs](https://docs.rs/oratos) include this README.
+**v0.3.3** ships as a single Rust crate (CLI + library modules) with multi-ecosystem install paths that do **not** require Rust. API docs on [docs.rs](https://docs.rs/oratos) include this README.
 
 
 
@@ -87,6 +87,9 @@ oratos audit examples/static_site --format json --output report.json
 # CI gate: fail if overall score is below 85
 oratos audit ./priv/static --fail-under 85
 
+# Score badges (SVG): one overall badge, or a directory with category badges
+oratos audit ./priv/static --badge-output docs/badges
+
 # Generate llms.txt draft
 oratos generate llms examples/static_site
 
@@ -97,7 +100,7 @@ oratos prompt html examples/static_site/index.html
 ## CLI
 
 ```text
-oratos audit <target> [--format console|json|markdown|html|sarif] [--output PATH] [--fail-under SCORE] [--strict] [--crawl] [--changed-only] [--config PATH]
+oratos audit <target> [--format console|json|markdown|html|sarif] [--output PATH] [--fail-under SCORE] [--strict] [--crawl] [--changed-only] [--badge-output PATH] [--config PATH]
 oratos generate llms <target> [--output PATH]
 oratos generate metadata <target> [--output PATH]
 oratos prompt html <file-or-url> [--output PATH]
@@ -152,7 +155,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/architecture.md) for module layout. Upgrading from v0.2 split crates? See [v0.3.0 release notes](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.0.md#upgrade-from-v020). Latest patch notes: [v0.3.2](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.2.md).
+See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/architecture.md) for module layout. Upgrading from v0.2 split crates? See [v0.3.0 release notes](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.0.md#upgrade-from-v020). Latest patch notes: [v0.3.3](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.3.md).
 
 ## Documentation
 
@@ -169,7 +172,7 @@ See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/a
 - [Tutorials](https://github.com/latentmeta/oratos/tree/main/docs/tutorials)
 - [Publishing to crates.io](https://github.com/latentmeta/oratos/blob/main/docs/publishing.md)
 - [Roadmap](https://github.com/latentmeta/oratos/blob/main/docs/roadmap.md)
-- [Release notes (v0.3.2)](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.2.md)
+- [Release notes (v0.3.3)](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.3.md)
 - [pre-commit](https://github.com/latentmeta/oratos/blob/main/docs/integrations/pre-commit.md) · [Node/Python](https://github.com/latentmeta/oratos/blob/main/docs/integrations/node-python.md)
 
 ## Development
