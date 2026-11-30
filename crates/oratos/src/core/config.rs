@@ -20,6 +20,8 @@ pub struct OratosConfig {
 pub struct TimingConfig {
     /// Flag pages whose total download exceeds this many ms (`0` disables; default 3000).
     pub slow_ms: Option<u64>,
+    /// Flag pages whose time to first byte exceeds this many ms (`0` disables; default 800).
+    pub slow_ttfb_ms: Option<u64>,
     /// Slower-than-baseline ratio threshold (default 1.5).
     pub regression_ratio: Option<f64>,
     /// Minimum absolute slowdown in ms for a regression (default 300).
@@ -243,6 +245,7 @@ max_pages = 10
         let raw = r#"
 [timing]
 slow_ms = 2000
+slow_ttfb_ms = 600
 regression_ratio = 2.0
 regression_min_ms = 500
 connect_timeout_secs = 5
@@ -251,6 +254,7 @@ baseline = "baseline.json"
 "#;
         let cfg: OratosConfig = toml::from_str(raw).unwrap();
         assert_eq!(cfg.timing.slow_ms, Some(2000));
+        assert_eq!(cfg.timing.slow_ttfb_ms, Some(600));
         assert_eq!(cfg.timing.regression_ratio, Some(2.0));
         assert_eq!(cfg.timing.regression_min_ms, Some(500));
         assert_eq!(cfg.timing.connect_timeout_secs, Some(5));

@@ -4,12 +4,15 @@ use crate::core::{BaselineTimings, Category, FetchTiming, Finding, Severity};
 
 pub const RULE_SLOW_RESPONSE: &str = "perf.slow-response";
 pub const RULE_SLOWER_THAN_BASELINE: &str = "perf.slower-than-baseline";
+pub const RULE_SLOW_TTFB: &str = "perf.slow-ttfb";
 
 /// Thresholds for timing findings.
 #[derive(Debug, Clone)]
 pub struct TimingOptions {
     /// Total download time (ms) above which a page is flagged slow. `0` disables the check.
     pub slow_ms: u64,
+    /// Time to first byte (ms) above which a page gets an info finding. `0` disables the check.
+    pub slow_ttfb_ms: u64,
     /// A page regresses only when slower than the baseline by at least this ratio...
     pub regression_ratio: f64,
     /// ...and by at least this many milliseconds (avoids noise on fast pages).
@@ -20,6 +23,8 @@ pub struct TimingOptions {
 
 impl TimingOptions {
     pub const DEFAULT_SLOW_MS: u64 = 3000;
+    /// Google's "good" TTFB threshold (800 ms).
+    pub const DEFAULT_SLOW_TTFB_MS: u64 = 800;
     pub const DEFAULT_REGRESSION_RATIO: f64 = 1.5;
     pub const DEFAULT_REGRESSION_MIN_MS: u64 = 300;
 }
@@ -28,6 +33,7 @@ impl Default for TimingOptions {
     fn default() -> Self {
         Self {
             slow_ms: Self::DEFAULT_SLOW_MS,
+            slow_ttfb_ms: Self::DEFAULT_SLOW_TTFB_MS,
             regression_ratio: Self::DEFAULT_REGRESSION_RATIO,
             regression_min_ms: Self::DEFAULT_REGRESSION_MIN_MS,
             baseline: None,
@@ -77,6 +83,23 @@ pub fn timing_findings(
         }
     }
 
+    if options.slow_ttfb_ms > 0 && fetch.ttfb_ms > options.slow_ttfb_ms {
+        findings.push(
+            Finding::new(
+                RULE_SLOW_TTFB,
+                Severity::Info,
+                Category::PerformanceHint,
+                format!(
+                    "Server took {} ms to send the first byte, over the {} ms TTFB guidance.",
+                    fetch.ttfb_ms, options.slow_ttfb_ms
+                ),
+            )
+            .with_recommendation(
+                "Check server processing, caching, and proximity to users. Timing is advisory and varies with network conditions.",
+            ),
+        );
+    }
+
     if let Some(baseline_ms) = options.baseline.as_ref().and_then(|b| b.total_ms(url)) {
         let slower_by = total.saturating_sub(baseline_ms);
         if (total as f64) > (baseline_ms as f64) * options.regression_ratio
@@ -107,7 +130,8 @@ mod tests {
 
     fn fetch(total_ms: u64) -> FetchTiming {
         FetchTiming {
-            ttfb_ms: total_ms / 2,
+            // Keep TTFB under the 800 ms guidance so these tests only cover total-time logic.
+            ttfb_ms: 10,
             total_ms,
             bytes: 100,
             status: 200,
@@ -149,9 +173,37 @@ mod tests {
     fn slow_ms_zero_disables_slow_check() {
         let opts = TimingOptions {
             slow_ms: 0,
+            slow_ttfb_ms: 0,
             ..Default::default()
         };
         assert!(timing_findings("u", Some(&fetch(60_000)), &opts).is_empty());
+    }
+
+    #[test]
+    fn slow_ttfb_is_info_and_above_800ms_only() {
+        let opts = TimingOptions {
+            slow_ms: 0,
+            ..Default::default()
+        };
+        let slow = FetchTiming {
+            ttfb_ms: 801,
+            total_ms: 900,
+            bytes: 100,
+            status: 200,
+        };
+        let f = timing_findings("u", Some(&slow), &opts);
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].rule_id, RULE_SLOW_TTFB);
+        assert_eq!(f[0].severity, Severity::Info);
+        assert_eq!(f[0].category, Category::PerformanceHint);
+
+        let ok = FetchTiming {
+            ttfb_ms: 800,
+            total_ms: 900,
+            bytes: 100,
+            status: 200,
+        };
+        assert!(timing_findings("u", Some(&ok), &opts).is_empty());
     }
 
     #[test]

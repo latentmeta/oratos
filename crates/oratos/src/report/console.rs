@@ -25,6 +25,20 @@ pub fn format_console(report: &AuditReport) -> String {
         report.scores.llm_readiness
     ));
 
+    // Timing sits in the summary next to the scores; only URL targets have it.
+    if report.pages.iter().any(|p| p.page.fetch.is_some()) {
+        out.push_str("Download timing:\n");
+        for page in &report.pages {
+            if let Some(t) = &page.page.fetch {
+                out.push_str(&format!(
+                    "  {}  {} ms total, first byte {} ms, {} bytes, HTTP {}\n",
+                    page.page.url_or_path, t.total_ms, t.ttfb_ms, t.bytes, t.status
+                ));
+            }
+        }
+        out.push('\n');
+    }
+
     let errors = report
         .findings
         .iter()
@@ -44,19 +58,6 @@ pub fn format_console(report: &AuditReport) -> String {
     out.push_str(&format!(
         "Findings: {errors} errors, {warnings} warnings, {infos} info\n\n"
     ));
-
-    if report.pages.iter().any(|p| p.page.fetch.is_some()) {
-        out.push_str("Download timing:\n");
-        for page in &report.pages {
-            if let Some(t) = &page.page.fetch {
-                out.push_str(&format!(
-                    "  {}  {} ms total (first byte {} ms, {} bytes, HTTP {})\n",
-                    page.page.url_or_path, t.total_ms, t.ttfb_ms, t.bytes, t.status
-                ));
-            }
-        }
-        out.push('\n');
-    }
 
     for page in &report.pages {
         if page.findings.is_empty() {

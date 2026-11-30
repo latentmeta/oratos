@@ -270,6 +270,10 @@ async fn run_audit(opts: AuditOptions<'_>) -> Result<ExitCode> {
             .slow_ms
             .or(cfg.timing.slow_ms)
             .unwrap_or(TimingOptions::DEFAULT_SLOW_MS),
+        slow_ttfb_ms: cfg
+            .timing
+            .slow_ttfb_ms
+            .unwrap_or(TimingOptions::DEFAULT_SLOW_TTFB_MS),
         regression_ratio: cfg
             .timing
             .regression_ratio
