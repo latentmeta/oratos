@@ -66,7 +66,7 @@ aliases: [
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: latentmeta/oratos/.github/actions/setup-oratos@main
+- uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
 - name: Build Phoenix assets
   run: mix assets.deploy
 - name: Digest assets

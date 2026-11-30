@@ -50,8 +50,8 @@ asdf install oratos latest
 ### CI / language ecosystems
 
 ```yaml
-# GitHub Actions
-- uses: latentmeta/oratos/.github/actions/setup-oratos@main
+# GitHub Actions (pin to a release tag)
+- uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
 ```
 
 ```bash
@@ -100,6 +100,25 @@ oratos generate llms examples/static_site
 # LLM remediation prompt for a page
 oratos prompt html examples/static_site/index.html
 ```
+
+## Use in CI/CD
+
+Add Oratos as one step after your site build, so every build is checked before it ships. It exits non-zero when a gate fails, which fails the job.
+
+```yaml
+# GitHub Actions
+- uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
+- run: oratos audit ./dist --fail-under 85 --strict
+```
+
+```bash
+# Any other CI: install the binary, then audit
+curl -fsSL https://raw.githubusercontent.com/latentmeta/oratos/v0.4.0/scripts/install.sh | ORATOS_VERSION=v0.4.0 sh
+export PATH="$HOME/.local/bin:$PATH"
+oratos audit ./dist --fail-under 85
+```
+
+GitLab CI, a download-timing baseline for live sites, and version pinning are covered in [docs/ci.md](https://github.com/latentmeta/oratos/blob/main/docs/ci.md).
 
 ## CLI
 
