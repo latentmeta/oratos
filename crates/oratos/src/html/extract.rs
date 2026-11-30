@@ -45,6 +45,7 @@ pub fn parse_html(url_or_path: &str, source: &str, base_is_local: bool) -> HtmlP
         has_main_landmark,
         forms,
         breadcrumbs_detected,
+        fetch: None,
     }
 }
 

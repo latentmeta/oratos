@@ -1,6 +1,26 @@
 use crate::core::{AuditReport, Severity};
 
 pub fn format_html(report: &AuditReport) -> String {
+    let mut timing_html = String::new();
+    if report.pages.iter().any(|p| p.page.fetch.is_some()) {
+        timing_html.push_str(
+            "<h2>Download timing</h2>\n<table class=\"timing\">\n<tr><th>Page</th><th>Status</th><th>First byte (ms)</th><th>Total (ms)</th><th>Size (bytes)</th></tr>\n",
+        );
+        for page in &report.pages {
+            if let Some(t) = &page.page.fetch {
+                timing_html.push_str(&format!(
+                    "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>\n",
+                    html_escape(&page.page.url_or_path),
+                    t.status,
+                    t.ttfb_ms,
+                    t.total_ms,
+                    t.bytes
+                ));
+            }
+        }
+        timing_html.push_str("</table>\n");
+    }
+
     let mut findings_html = String::new();
     for page in &report.pages {
         if page.findings.is_empty() {
@@ -49,6 +69,8 @@ pub fn format_html(report: &AuditReport) -> String {
     .info {{ color: #1d4ed8; }}
     .recommendation {{ color: #4b5563; font-style: italic; list-style: none; margin-left: 1.5rem; }}
     section.page {{ margin-top: 2rem; }}
+    table.timing {{ border-collapse: collapse; }}
+    table.timing th, table.timing td {{ border: 1px solid #d4d4d8; padding: 0.25rem 0.75rem; text-align: left; }}
   </style>
 </head>
 <body>
@@ -62,7 +84,7 @@ pub fn format_html(report: &AuditReport) -> String {
     <div class="score"><div class="value">{data:.0}</div>Structured Data</div>
     <div class="score"><div class="value">{llm:.0}</div>LLM Readiness</div>
   </div>
-  <h2>Findings</h2>
+{timing}  <h2>Findings</h2>
   {findings}
 </body>
 </html>"#,
@@ -73,6 +95,7 @@ pub fn format_html(report: &AuditReport) -> String {
         a11y = report.scores.accessibility,
         data = report.scores.structured_data,
         llm = report.scores.llm_readiness,
+        timing = timing_html,
         findings = if findings_html.is_empty() {
             "<p>No findings.</p>".to_string()
         } else {

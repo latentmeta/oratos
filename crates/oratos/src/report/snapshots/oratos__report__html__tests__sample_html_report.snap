@@ -19,6 +19,8 @@ expression: format_html(&report)
     .info { color: #1d4ed8; }
     .recommendation { color: #4b5563; font-style: italic; list-style: none; margin-left: 1.5rem; }
     section.page { margin-top: 2rem; }
+    table.timing { border-collapse: collapse; }
+    table.timing th, table.timing td { border: 1px solid #d4d4d8; padding: 0.25rem 0.75rem; text-align: left; }
   </style>
 </head>
 <body>

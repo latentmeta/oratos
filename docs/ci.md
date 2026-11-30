@@ -83,6 +83,34 @@ Regenerate committed badges (or upload them as artifacts) in the same job as the
 
 Optionally commit regenerated SVGs so the README embed stays current, or host `oratos-shields.json` (written next to the SVGs) for a [shields.io endpoint](https://shields.io/badges/endpoint-badge) badge. See [reports.md](reports.md#score-badges).
 
+## Download timing regression in CI
+
+URL audits report per-page download time and can warn when a page is slower than a previous run. Store the JSON report as an artifact and pass the last one as `--baseline`:
+
+```yaml
+- name: Download previous Oratos report
+  uses: dawidd6/action-download-artifact@v6
+  continue-on-error: true
+  with:
+    name: oratos-baseline
+    workflow: oratos.yml
+    path: baseline
+
+- name: Oratos audit with timing baseline
+  run: |
+    BASELINE=""
+    if [ -f baseline/oratos.json ]; then BASELINE="--baseline baseline/oratos.json"; fi
+    oratos audit https://example.com --crawl --format json --output oratos.json $BASELINE
+
+- name: Upload Oratos report as next baseline
+  uses: actions/upload-artifact@v4
+  with:
+    name: oratos-baseline
+    path: oratos.json
+```
+
+A missing or unreadable baseline only prints a warning. Findings are advisory (`perf.slow-response`, `perf.slower-than-baseline`) and never change scores; they fail the run only with `--strict`, so ignore them via `ignore_rules` if you gate on `--strict`. CI and CDN noise is real: keep baselines from the same runner type and treat a single warning as a prompt to re-run.
+
 For human-readable PR review, add a JSON or HTML report the same way:
 
 ```yaml

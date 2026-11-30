@@ -18,3 +18,12 @@ max_pages = 25
 max_depth = 2
 respect_robots = true
 use_sitemap = true
+
+# Download timing for URL targets (advisory; never changes scores)
+[timing]
+# slow_ms = 3000                # flag pages slower than this (0 disables)
+# regression_ratio = 1.5        # slower than baseline by this ratio...
+# regression_min_ms = 300       # ...and by at least this many ms
+# connect_timeout_secs = 10
+# timeout_secs = 30
+# baseline = "oratos-baseline.json"   # previous `--format json` report

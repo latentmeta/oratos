@@ -6,11 +6,13 @@ pub mod generate;
 pub mod html;
 pub mod report;
 
-pub use audit::{audit_pages, resolve_target, Rule};
+pub use audit::{
+    audit_pages, audit_pages_with, resolve_target, timing_findings, Rule, TimingOptions,
+};
 pub use core::{
-    apply_ignore_rules, AuditConfig, AuditReport, AuditTarget, Category, CategoryScores,
-    ConfigError, CrawlConfig, Finding, Location, OratosConfig, PageAudit, PageRef, ScoreBreakdown,
-    Severity, TargetKind,
+    apply_ignore_rules, AuditConfig, AuditReport, AuditTarget, BaselineTimings, Category,
+    CategoryScores, ConfigError, CrawlConfig, FetchTiming, Finding, Location, OratosConfig,
+    PageAudit, PageRef, ScoreBreakdown, Severity, TargetKind, TimingConfig,
 };
 pub use generate::{
     generate_html_remediation_prompt, generate_llms_txt, generate_metadata_recommendations,
@@ -20,7 +22,7 @@ pub use generate::{
 pub use html::{
     disallowed_paths, is_disallowed, is_site_root_path, load_pages, normalize_path_separators,
     normalize_url, parse_html, resolve_internal_path, urls_from_sitemap_xml, CrawlOptions, Heading,
-    HtmlPage, ImageInfo, JsonLdBlock, LinkInfo, LoadOptions,
+    HtmlPage, HttpTimeouts, ImageInfo, JsonLdBlock, LinkInfo, LoadOptions,
 };
 pub use report::{
     category_badge_svg, flat_badge_svg, format_console, format_html, format_json, format_markdown,

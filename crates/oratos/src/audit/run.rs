@@ -5,8 +5,14 @@ use crate::html::HtmlPage;
 
 use super::rules::{all_rules, build_known_paths, AuditContext};
 use super::target::resolve_target;
+use super::timing::{timing_findings, TimingOptions};
 
 pub fn audit_pages(target: &str, pages: &[HtmlPage]) -> AuditReport {
+    audit_pages_with(target, pages, &TimingOptions::default())
+}
+
+/// Audit pages with explicit timing thresholds and optional baseline.
+pub fn audit_pages_with(target: &str, pages: &[HtmlPage], timing: &TimingOptions) -> AuditReport {
     let mut audit_target = resolve_target(target);
     if audit_target.kind == crate::core::TargetKind::Missing && !pages.is_empty() {
         audit_target.kind = if target.starts_with("http://") || target.starts_with("https://") {
@@ -42,11 +48,17 @@ pub fn audit_pages(target: &str, pages: &[HtmlPage]) -> AuditReport {
             for rule in &rules {
                 findings.extend(rule.check(page, &ctx));
             }
+            findings.extend(timing_findings(
+                &page.url_or_path,
+                page.fetch.as_ref(),
+                timing,
+            ));
             let scores = CategoryScores::from_findings(&findings);
             PageAudit {
                 page: PageRef {
                     url_or_path: page.url_or_path.clone(),
                     title: page.title.clone(),
+                    fetch: page.fetch,
                 },
                 findings,
                 scores,

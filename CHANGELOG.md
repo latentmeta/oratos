@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **Page download timing:** URL audits record per-page `fetch` timing (`ttfb_ms`, `total_ms`, `bytes`, `status`) in JSON (`pages[].page.fetch`) and in the console, Markdown, and HTML reports; local files and directories are unchanged
+- **Timing findings** (category `performance_hint`, never counted in scores): `perf.slow-response` (warning above `--slow-ms`, default 3000; info above half) and `perf.slower-than-baseline` (at least 1.5x and 300 ms slower than the baseline)
+- `oratos audit --baseline <REPORT_JSON>` compares URL download times with a previous JSON report; a missing or malformed baseline is a warning, not an error
+- `--slow-ms`, `--timeout-secs`, and a `[timing]` section in `oratos.toml` (`slow_ms`, `regression_ratio`, `regression_min_ms`, `connect_timeout_secs`, `timeout_secs`, `baseline`)
+- Library API: `audit_pages_with`, `TimingOptions`, `timing_findings`, `BaselineTimings`, `FetchTiming`, `HttpTimeouts`, `TimingConfig`; `LoadOptions` gains `timeouts`
+- Docs: timing sections in [reports](docs/reports.md), [configuration](docs/configuration.md), [CI](docs/ci.md), and [JSON schema](docs/json-schema.md)
+
+### Changed
+
+- HTTP fetches now have a 10 s connect timeout and a 30 s overall timeout by default (previously none)
+- Roadmap: LLM provider work moves to v0.5.0; Phoenix and packaging items move to v0.6.0
+
 ## [0.3.3] - 2026-11-29
 
 ### Added

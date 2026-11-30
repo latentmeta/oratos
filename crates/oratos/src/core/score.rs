@@ -105,4 +105,16 @@ mod tests {
         let scores = CategoryScores::from_findings(&findings);
         assert!((scores.overall - 100.0).abs() < f64::EPSILON);
     }
+
+    #[test]
+    fn performance_warnings_do_not_affect_scores() {
+        let findings = vec![Finding::new(
+            "perf.slow-response",
+            Severity::Warning,
+            Category::PerformanceHint,
+            "slow",
+        )];
+        let scores = CategoryScores::from_findings(&findings);
+        assert!((scores.overall - 100.0).abs() < f64::EPSILON);
+    }
 }

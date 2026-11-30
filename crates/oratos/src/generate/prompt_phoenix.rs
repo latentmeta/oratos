@@ -84,6 +84,7 @@ mod tests {
                 page: PageRef {
                     url_or_path: page.url_or_path.clone(),
                     title: page.title.clone(),
+                    fetch: None,
                 },
                 findings: vec![finding],
                 scores: crate::core::CategoryScores::from_findings(&[]),

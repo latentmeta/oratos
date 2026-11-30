@@ -25,6 +25,21 @@ pub fn format_markdown(report: &AuditReport) -> String {
         report.scores.llm_readiness
     ));
 
+    if report.pages.iter().any(|p| p.page.fetch.is_some()) {
+        out.push_str("## Download timing\n\n");
+        out.push_str("| Page | Status | First byte (ms) | Total (ms) | Size (bytes) |\n");
+        out.push_str("|------|--------|-----------------|------------|--------------|\n");
+        for page in &report.pages {
+            if let Some(t) = &page.page.fetch {
+                out.push_str(&format!(
+                    "| `{}` | {} | {} | {} | {} |\n",
+                    page.page.url_or_path, t.status, t.ttfb_ms, t.total_ms, t.bytes
+                ));
+            }
+        }
+        out.push('\n');
+    }
+
     out.push_str("## Findings\n\n");
     if report.findings.is_empty() {
         out.push_str("_No findings._\n");

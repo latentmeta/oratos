@@ -41,11 +41,17 @@ CLI audit, reports, generators, crates.io, GitHub releases, CI with coverage gat
 
 ## v0.4.0 (planned)
 
+- Page download timing for URL audits: per-page `fetch` timing (first byte, total, size, status) in reports
+- `perf.slow-response` finding (default 3000 ms) and `perf.slower-than-baseline` finding via `--baseline <previous-report.json>`
+- HTTP connect and request timeouts (`--timeout-secs`, `[timing]` config); advisory only, scores unchanged
+
+## v0.5.0 (planned)
+
 - LLM provider trait wired to CLI (`[llm]` config)
 - Ollama and OpenAI-compatible backends
 - Alt-text / caption review workflows (no auto-write)
 
-## v0.5.0 (planned)
+## v0.6.0 (planned)
 
 - `phoenix_seo` recommendation generator
 - Expanded Phoenix tutorials

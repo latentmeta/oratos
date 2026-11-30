@@ -1,5 +1,6 @@
 use std::collections::{HashSet, VecDeque};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use url::Url;
@@ -9,12 +10,40 @@ use super::extract::parse_html;
 use super::page::HtmlPage;
 use super::robots::{disallowed_paths, is_disallowed};
 use super::sitemap::urls_from_sitemap_xml;
+use crate::core::FetchTiming;
 
 #[derive(Debug, Clone, Default)]
 pub struct LoadOptions {
     pub base_url: Option<String>,
     /// When set on URL targets, crawl same-origin HTML pages up to limits.
     pub crawl: Option<CrawlOptions>,
+    /// HTTP timeouts for URL targets.
+    pub timeouts: HttpTimeouts,
+}
+
+/// Connect and overall request timeouts for URL fetches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HttpTimeouts {
+    pub connect: Duration,
+    pub total: Duration,
+}
+
+impl HttpTimeouts {
+    pub const DEFAULT_CONNECT_SECS: u64 = 10;
+    pub const DEFAULT_TOTAL_SECS: u64 = 30;
+
+    pub fn from_secs(connect: u64, total: u64) -> Self {
+        Self {
+            connect: Duration::from_secs(connect),
+            total: Duration::from_secs(total),
+        }
+    }
+}
+
+impl Default for HttpTimeouts {
+    fn default() -> Self {
+        Self::from_secs(Self::DEFAULT_CONNECT_SECS, Self::DEFAULT_TOTAL_SECS)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -28,9 +57,9 @@ pub struct CrawlOptions {
 pub async fn load_pages(target: &str, options: &LoadOptions) -> Result<Vec<HtmlPage>> {
     if target.starts_with("http://") || target.starts_with("https://") {
         if let Some(crawl) = &options.crawl {
-            return load_url_crawl(target, crawl).await;
+            return load_url_crawl(target, crawl, options.timeouts).await;
         }
-        load_url(target).await.map(|p| vec![p])
+        load_url(target, options.timeouts).await.map(|p| vec![p])
     } else {
         let path = Path::new(target);
         if path.is_file() {
@@ -66,31 +95,63 @@ fn load_directory(dir: &Path, options: &LoadOptions) -> Result<Vec<HtmlPage>> {
     Ok(pages)
 }
 
-async fn load_url(url: &str) -> Result<HtmlPage> {
-    let (source, normalized) = fetch_url(url).await?;
-    Ok(parse_html(&normalized, &source, false))
+async fn load_url(url: &str, timeouts: HttpTimeouts) -> Result<HtmlPage> {
+    let client = http_client(timeouts)?;
+    let fetched = fetch_url(&client, url).await?;
+    Ok(fetched.into_page())
 }
 
-async fn fetch_url(url: &str) -> Result<(String, String)> {
+struct FetchedUrl {
+    source: String,
+    normalized_url: String,
+    timing: FetchTiming,
+}
+
+impl FetchedUrl {
+    fn into_page(self) -> HtmlPage {
+        let mut page = parse_html(&self.normalized_url, &self.source, false);
+        page.fetch = Some(self.timing);
+        page
+    }
+}
+
+/// Fetch a page and time header arrival (TTFB) separately from the full body read.
+async fn fetch_url(client: &reqwest::Client, url: &str) -> Result<FetchedUrl> {
     let normalized_url = normalize_url(url).unwrap_or_else(|_| url.to_string());
     let parsed = Url::parse(&normalized_url).context("invalid URL")?;
-    let client = http_client()?;
+    let started = Instant::now();
     let response = client
-        .get(parsed.clone())
+        .get(parsed)
         .send()
         .await
         .context("HTTP request failed")?;
+    let ttfb = started.elapsed();
+    let status = response.status().as_u16();
     let source = response
         .text()
         .await
         .context("failed to read response body")?;
-    Ok((source, normalized_url))
+    let total = started.elapsed();
+    Ok(FetchedUrl {
+        timing: FetchTiming {
+            ttfb_ms: ttfb.as_millis() as u64,
+            total_ms: total.as_millis() as u64,
+            bytes: source.len() as u64,
+            status,
+        },
+        source,
+        normalized_url,
+    })
 }
 
-async fn load_url_crawl(seed: &str, crawl: &CrawlOptions) -> Result<Vec<HtmlPage>> {
+async fn load_url_crawl(
+    seed: &str,
+    crawl: &CrawlOptions,
+    timeouts: HttpTimeouts,
+) -> Result<Vec<HtmlPage>> {
     let seed_url = normalize_url(seed).unwrap_or_else(|_| seed.to_string());
     let base = Url::parse(&seed_url).context("invalid seed URL")?;
-    let client = http_client()?;
+    let client = http_client(timeouts)?;
 
     let mut disallowed = Vec::new();
     if crawl.respect_robots {
@@ -142,11 +203,11 @@ async fn load_url_crawl(seed: &str, crawl: &CrawlOptions) -> Result<Vec<HtmlPage
             continue;
         }
 
-        let (source, normalized) = match fetch_url(&url).await {
-            Ok(v) => v,
+        // robots.txt and sitemap.xml are fetched above without timing; only pages are timed.
+        let page = match fetch_url(&client, &url).await {
+            Ok(fetched) => fetched.into_page(),
             Err(_) => continue,
         };
-        let page = parse_html(&normalized, &source, false);
         if depth < crawl.max_depth as u32 {
             for link in &page.links {
                 if link.is_internal || same_origin(&base, &link.href) {
@@ -194,13 +255,15 @@ fn resolve_crawl_link(base: &Url, current: &str, href: &str) -> Option<String> {
     }
 }
 
-fn http_client() -> Result<reqwest::Client> {
+fn http_client(timeouts: HttpTimeouts) -> Result<reqwest::Client> {
     reqwest::Client::builder()
         .user_agent(concat!(
             "oratos/",
             env!("CARGO_PKG_VERSION"),
             " (+https://github.com/latentmeta/oratos)"
         ))
+        .connect_timeout(timeouts.connect)
+        .timeout(timeouts.total)
         .build()
         .context("failed to build HTTP client")
 }

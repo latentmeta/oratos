@@ -11,6 +11,25 @@ pub struct OratosConfig {
     pub audit: AuditConfig,
     #[serde(default)]
     pub crawl: CrawlConfig,
+    #[serde(default)]
+    pub timing: TimingConfig,
+}
+
+/// Download timing thresholds and HTTP timeouts (URL targets). All keys are optional.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct TimingConfig {
+    /// Flag pages whose total download exceeds this many ms (`0` disables; default 3000).
+    pub slow_ms: Option<u64>,
+    /// Slower-than-baseline ratio threshold (default 1.5).
+    pub regression_ratio: Option<f64>,
+    /// Minimum absolute slowdown in ms for a regression (default 300).
+    pub regression_min_ms: Option<u64>,
+    /// TCP connect timeout in seconds (default 10).
+    pub connect_timeout_secs: Option<u64>,
+    /// Overall request timeout in seconds (default 30).
+    pub timeout_secs: Option<u64>,
+    /// Path to a previous JSON report used as the timing baseline.
+    pub baseline: Option<String>,
 }
 
 /// Audit and reporting defaults.
@@ -217,5 +236,26 @@ max_pages = 10
         assert_eq!(cfg.audit.ignore_rules.len(), 1);
         assert!(cfg.audit.changed_only);
         assert_eq!(cfg.crawl.max_pages, 10);
+    }
+
+    #[test]
+    fn parses_timing_config() {
+        let raw = r#"
+[timing]
+slow_ms = 2000
+regression_ratio = 2.0
+regression_min_ms = 500
+connect_timeout_secs = 5
+timeout_secs = 20
+baseline = "baseline.json"
+"#;
+        let cfg: OratosConfig = toml::from_str(raw).unwrap();
+        assert_eq!(cfg.timing.slow_ms, Some(2000));
+        assert_eq!(cfg.timing.regression_ratio, Some(2.0));
+        assert_eq!(cfg.timing.regression_min_ms, Some(500));
+        assert_eq!(cfg.timing.connect_timeout_secs, Some(5));
+        assert_eq!(cfg.timing.timeout_secs, Some(20));
+        assert_eq!(cfg.timing.baseline.as_deref(), Some("baseline.json"));
+        assert!(OratosConfig::default().timing.slow_ms.is_none());
     }
 }

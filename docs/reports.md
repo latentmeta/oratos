@@ -47,6 +47,23 @@ oratos audit ./dist --format sarif --output report.sarif
 
 If you want to upload SARIF to GitHub code scanning, you can add a step using `github/codeql-action/upload-sarif@v4`.
 
+## Download timing
+
+URL audits record how long each page took to download (first byte, total, size, HTTP status). Console, Markdown, and HTML reports show a "Download timing" section, and JSON includes `pages[].page.fetch` (see [json-schema.md](json-schema.md)). Local files and directories have no timing.
+
+Two advisory findings (category `performance_hint`, never counted in scores):
+
+- `perf.slow-response`: warning when the total download time exceeds `--slow-ms` (default 3000), info above half of that
+- `perf.slower-than-baseline`: warning when a page is at least 1.5x and 300 ms slower than in a previous JSON report passed with `--baseline`
+
+```bash
+oratos audit https://example.com --format json --output baseline.json
+# later
+oratos audit https://example.com --baseline baseline.json
+```
+
+Thresholds and timeouts live in the `[timing]` section of [configuration.md](configuration.md#timing-section-url-targets). Timing is a hint, not a benchmark: compare against a baseline from the same runner type and re-run before acting on a single warning.
+
 ## Score badges
 
 Oratos can emit **self-contained SVG badges** (shields-style layout, no CDN) after an audit. Badges are opt-in and independent of `--format` / `--output`, so you can emit SARIF for CI and still write a badge for the README.

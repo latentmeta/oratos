@@ -6,9 +6,10 @@ use std::process::ExitCode;
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use oratos::{
-    apply_ignore_rules, audit_pages, generate_html_remediation_prompt, generate_llms_txt,
-    generate_metadata_recommendations, generate_phoenix_remediation_prompt, load_pages,
-    write_badges, CrawlOptions, LoadOptions, OratosConfig, ReportFormat, Severity,
+    apply_ignore_rules, audit_pages, audit_pages_with, generate_html_remediation_prompt,
+    generate_llms_txt, generate_metadata_recommendations, generate_phoenix_remediation_prompt,
+    load_pages, write_badges, BaselineTimings, CrawlOptions, HttpTimeouts, LoadOptions,
+    OratosConfig, ReportFormat, Severity, TimingOptions,
 };
 use tracing_subscriber::EnvFilter;
 
@@ -49,6 +50,15 @@ enum Commands {
         /// Write score badge SVG(s): a `.svg` file (overall) or a directory (overall + categories)
         #[arg(long, value_name = "PATH")]
         badge_output: Option<PathBuf>,
+        /// Previous JSON report to compare URL download times against (warns when slower)
+        #[arg(long, value_name = "REPORT_JSON")]
+        baseline: Option<PathBuf>,
+        /// Flag URL pages that take longer than this many ms to download (0 disables; default 3000)
+        #[arg(long, value_name = "MS")]
+        slow_ms: Option<u64>,
+        /// Overall HTTP request timeout in seconds for URL targets (default 30)
+        #[arg(long, value_name = "SECS")]
+        timeout_secs: Option<u64>,
     },
     Generate {
         #[command(subcommand)]
@@ -117,6 +127,9 @@ async fn run() -> Result<ExitCode> {
             crawl,
             changed_only,
             badge_output,
+            baseline,
+            slow_ms,
+            timeout_secs,
         } => {
             run_audit(AuditOptions {
                 target: &target,
@@ -127,6 +140,9 @@ async fn run() -> Result<ExitCode> {
                 crawl,
                 changed_only,
                 badge_output: badge_output.as_deref(),
+                baseline: baseline.as_deref(),
+                slow_ms,
+                timeout_secs,
                 config_path: cli.config.as_deref(),
             })
             .await
@@ -145,7 +161,36 @@ struct AuditOptions<'a> {
     crawl: bool,
     changed_only: bool,
     badge_output: Option<&'a Path>,
+    baseline: Option<&'a Path>,
+    slow_ms: Option<u64>,
+    timeout_secs: Option<u64>,
     config_path: Option<&'a Path>,
+}
+
+/// Load a baseline report; problems are warnings so a bad baseline never fails the audit.
+fn load_baseline(path: &Path) -> Option<BaselineTimings> {
+    let raw = match std::fs::read_to_string(path) {
+        Ok(raw) => raw,
+        Err(e) => {
+            eprintln!("warning: cannot read baseline {}: {e}", path.display());
+            return None;
+        }
+    };
+    match BaselineTimings::from_report_json(&raw) {
+        Ok(b) => {
+            if b.is_empty() {
+                eprintln!(
+                    "warning: baseline {} has no page timings; skipping timing comparison",
+                    path.display()
+                );
+            }
+            Some(b)
+        }
+        Err(e) => {
+            eprintln!("warning: ignoring baseline {}: {e}", path.display());
+            None
+        }
+    }
 }
 
 fn load_config(explicit: Option<&Path>, target: &str) -> Result<OratosConfig> {
@@ -178,7 +223,17 @@ async fn run_audit(opts: AuditOptions<'_>) -> Result<ExitCode> {
         format!("unknown format: {format}. Use console, json, markdown, html, or sarif")
     })?;
 
-    let mut load_options = LoadOptions::default();
+    let mut load_options = LoadOptions {
+        timeouts: HttpTimeouts::from_secs(
+            cfg.timing
+                .connect_timeout_secs
+                .unwrap_or(HttpTimeouts::DEFAULT_CONNECT_SECS),
+            opts.timeout_secs
+                .or(cfg.timing.timeout_secs)
+                .unwrap_or(HttpTimeouts::DEFAULT_TOTAL_SECS),
+        ),
+        ..Default::default()
+    };
     let url_target = opts.target.starts_with("http://") || opts.target.starts_with("https://");
     if url_target && (opts.crawl || cfg.crawl.enabled) {
         load_options.crawl = Some(CrawlOptions {
@@ -206,7 +261,27 @@ async fn run_audit(opts: AuditOptions<'_>) -> Result<ExitCode> {
         bail!("no HTML pages found at target: {}", opts.target);
     }
 
-    let mut report = audit_pages(opts.target, &pages);
+    let baseline_path = opts
+        .baseline
+        .map(PathBuf::from)
+        .or_else(|| cfg.timing.baseline.as_ref().map(PathBuf::from));
+    let timing_options = TimingOptions {
+        slow_ms: opts
+            .slow_ms
+            .or(cfg.timing.slow_ms)
+            .unwrap_or(TimingOptions::DEFAULT_SLOW_MS),
+        regression_ratio: cfg
+            .timing
+            .regression_ratio
+            .unwrap_or(TimingOptions::DEFAULT_REGRESSION_RATIO),
+        regression_min_ms: cfg
+            .timing
+            .regression_min_ms
+            .unwrap_or(TimingOptions::DEFAULT_REGRESSION_MIN_MS),
+        baseline: baseline_path.as_deref().and_then(load_baseline),
+    };
+
+    let mut report = audit_pages_with(opts.target, &pages, &timing_options);
     apply_ignore_rules(&mut report, &cfg.audit.ignore_rules);
 
     if let Some(badge_path) = badge_output.as_deref() {

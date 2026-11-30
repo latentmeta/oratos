@@ -90,6 +90,10 @@ oratos audit ./priv/static --fail-under 85
 # Score badges (SVG): one overall badge, or a directory with category badges
 oratos audit ./priv/static --badge-output docs/badges
 
+# Early warning for slow pages: compare URL download times with a previous JSON report
+oratos audit https://example.com --format json --output baseline.json
+oratos audit https://example.com --baseline baseline.json
+
 # Generate llms.txt draft
 oratos generate llms examples/static_site
 
@@ -100,7 +104,7 @@ oratos prompt html examples/static_site/index.html
 ## CLI
 
 ```text
-oratos audit <target> [--format console|json|markdown|html|sarif] [--output PATH] [--fail-under SCORE] [--strict] [--crawl] [--changed-only] [--badge-output PATH] [--config PATH]
+oratos audit <target> [--format console|json|markdown|html|sarif] [--output PATH] [--fail-under SCORE] [--strict] [--crawl] [--changed-only] [--badge-output PATH] [--baseline REPORT_JSON] [--slow-ms MS] [--timeout-secs SECS] [--config PATH]
 oratos generate llms <target> [--output PATH]
 oratos generate metadata <target> [--output PATH]
 oratos prompt html <file-or-url> [--output PATH]

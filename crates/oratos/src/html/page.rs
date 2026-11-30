@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::core::FetchTiming;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HtmlPage {
     pub url_or_path: String,
@@ -18,6 +20,9 @@ pub struct HtmlPage {
     pub has_main_landmark: bool,
     pub forms: Vec<FormInfo>,
     pub breadcrumbs_detected: bool,
+    /// Download timing when the page was fetched over HTTP.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetch: Option<FetchTiming>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
