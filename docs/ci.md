@@ -24,6 +24,7 @@ Example consumer workflow: [`.github/workflows/oratos-audit-example.yml`](../.gi
 | **Code Quality** | [`.github/workflows/code-quality.yml`](../.github/workflows/code-quality.yml) | Format, Clippy, `cargo doc` (warnings denied), `cargo deny` |
 | **Dependencies** | [`.github/workflows/dependencies.yml`](../.github/workflows/dependencies.yml) | Weekly security audit; optional PRs for dependency updates |
 | **Release** | [`.github/workflows/release.yml`](../.github/workflows/release.yml) | Multi-arch binaries + `SHA256SUMS`, GitHub Release, crates.io publish |
+| **Post-release** | [`.github/workflows/post-release.yml`](../.github/workflows/post-release.yml) | Homebrew/Scoop checksums, tap and bucket publish, install smoke tests |
 | **PyPI** | [`.github/workflows/publish-pypi.yml`](../.github/workflows/publish-pypi.yml) | maturin wheels / sdist |
 | **Test Setup** | [`.github/workflows/test-setup.yml`](../.github/workflows/test-setup.yml) | Smoke test after workflow changes |
 
@@ -116,4 +117,24 @@ Tag pushes (`v*`) trigger the release workflow. Configure:
 - `CRATES_IO_TOKEN` — API token for `cargo publish` (repository secret)
 - `HEX_API_KEY` — Hex.pm API key for `mix hex.publish` of [`packaging/hex`](../packaging/hex) (optional; job no-ops if unset)
 - `NPM_TOKEN` — npm **Automation** access token with publish rights on `@latentmeta` (optional; job no-ops if unset)
+- `PACKAGING_TOKEN` — fine-grained PAT with **Contents: write** on [`latentmeta/homebrew-tap`](https://github.com/latentmeta/homebrew-tap) and [`latentmeta/scoop-bucket`](https://github.com/latentmeta/scoop-bucket). The post-release workflow uses it to push `Formula/oratos.rb` and `oratos.json`.
 - PyPI uses **Trusted Publishing** (no API token secret): GitHub Environment `pypi` + pending publisher on pypi.org for workflow `publish-pypi.yml`. See [docs/publishing.md](publishing.md#pypi-oratos).
+
+## After the GitHub Release
+
+[`.github/workflows/post-release.yml`](../.github/workflows/post-release.yml) starts when a release is published. It runs [`scripts/post-release.sh`](../scripts/post-release.sh), which:
+
+1. Reads `SHA256SUMS` from the release and writes the digests into [`packaging/homebrew/oratos.rb`](../packaging/homebrew/oratos.rb) and [`packaging/scoop/oratos.json`](../packaging/scoop/oratos.json).
+2. Commits those files to `main` (or opens a pull request if branch protection rejects the push).
+3. Copies the formula to `latentmeta/homebrew-tap` as `Formula/oratos.rb` and the manifest to `latentmeta/scoop-bucket` as `oratos.json`.
+4. Smoke-tests the published install channels: the release binary, crates.io, PyPI, npm, and Hex on Linux; Homebrew on macOS; Scoop on Windows. Registry checks wait up to about 10 minutes.
+
+Run the same steps locally after the release assets exist:
+
+```bash
+./scripts/post-release.sh --version 0.3.3 --checksums
+./scripts/post-release.sh --version 0.3.3 --publish-taps
+./scripts/post-release.sh --version 0.3.3 --smoke
+```
+
+`--commit` and `--push-to main` record the checksums in this repo. With no step flags, the script updates checksums, publishes the tap and bucket, and runs the smoke tests. It does not commit unless you pass `--commit`.

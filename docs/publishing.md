@@ -166,7 +166,17 @@ Consumers:
 
 Then `mix oratos.audit ./priv/static`. See [packaging/hex/README.md](../packaging/hex/README.md).
 
-## After publish
+## After the GitHub Release
+
+When the Release workflow has published `SHA256SUMS`, fill the Homebrew and Scoop checksums and smoke-test the install channels:
+
+```bash
+./scripts/post-release.sh --version 0.3.3
+```
+
+That updates `packaging/homebrew/oratos.rb` and `packaging/scoop/oratos.json`, pushes them to `latentmeta/homebrew-tap` and `latentmeta/scoop-bucket`, and installs through every channel available on this machine. Commit the checksum files with `--commit` (and `--push-to main` to push). See [CI/CD](ci.md#after-the-github-release).
+
+The same script runs from [`.github/workflows/post-release.yml`](../.github/workflows/post-release.yml) on `release: published`. That job needs a `PACKAGING_TOKEN` secret with contents write on the tap and bucket repositories.
 
 Users can install the CLI with:
 

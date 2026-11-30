@@ -1,0 +1,120 @@
+name: Post-release packaging
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version, with or without a leading v. Empty uses Cargo.toml.
+        required: false
+        default: ""
+      publish_taps:
+        description: Push the Homebrew formula and Scoop manifest
+        type: boolean
+        default: true
+
+concurrency:
+  group: post-release-${{ github.event.release.tag_name || github.event.inputs.version || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Checksums and package repos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fill checksums, commit, and publish taps
+        env:
+          PACKAGING_TOKEN: ${{ secrets.PACKAGING_TOKEN }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          PUBLISH_TAPS: ${{ github.event_name == 'release' || inputs.publish_taps }}
+          RELEASE_VERSION: ${{ github.event.release.tag_name || inputs.version }}
+        run: |
+          set -euo pipefail
+          args=(--checksums --commit --push-to main)
+          if [[ -n "${RELEASE_VERSION}" ]]; then
+            args+=(--version "${RELEASE_VERSION}")
+          fi
+          if [[ "${PUBLISH_TAPS}" == "true" ]]; then
+            if [[ -z "${PACKAGING_TOKEN}" ]]; then
+              echo "error: PACKAGING_TOKEN is required to push latentmeta/homebrew-tap and latentmeta/scoop-bucket"
+              exit 1
+            fi
+            args+=(--publish-taps)
+          fi
+          ./scripts/post-release.sh "${args[@]}"
+
+  smoke:
+    name: Smoke (${{ matrix.os }})
+    needs: package
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            channels: release,cargo,pip,npm,hex
+          - os: macos-latest
+            channels: brew
+          - os: windows-latest
+            channels: scoop
+    env:
+      SMOKE_RETRIES: "30"
+      SMOKE_WAIT: "20"
+      RELEASE_VERSION: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fill checksums for the local formula and manifest
+        run: |
+          set -euo pipefail
+          args=(--checksums)
+          if [[ -n "${RELEASE_VERSION}" ]]; then
+            args+=(--version "${RELEASE_VERSION}")
+          fi
+          ./scripts/post-release.sh "${args[@]}"
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: matrix.os == 'ubuntu-latest'
+
+      - uses: actions/setup-node@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          node-version: "20"
+
+      - uses: erlef/setup-beam@v1
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          elixir-version: "1.17"
+          otp-version: "27"
+
+      - name: Install Scoop
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force
+          irm get.scoop.sh | iex
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\scoop\shims"
+
+      - name: Smoke-test install channels
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--smoke --channels "${{ matrix.channels }}" --smoke-require)
+          if [[ -n "${RELEASE_VERSION}" ]]; then
+            args+=(--version "${RELEASE_VERSION}")
+          fi
+          ./scripts/post-release.sh "${args[@]}"
