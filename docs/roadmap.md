@@ -39,11 +39,12 @@ CLI audit, reports, generators, crates.io, GitHub releases, CI with coverage gat
 - Security: lockfile refresh for `rustls`, `rustls-webpki`, `webpki-roots`, `url`, `quinn-*`, `tokio`, `rustix`
 - Later: GitHub Action to publish `oratos-shields.json` for dynamic shields.io badges
 
-## v0.4.0 (planned)
+## v0.4.0 (shipped 2026-11-30)
 
 - Page download timing for URL audits: per-page `fetch` timing (first byte, total, size, status) in reports
-- `perf.slow-response` finding (default 3000 ms) and `perf.slower-than-baseline` finding via `--baseline <previous-report.json>`
+- `perf.slow-response` (default 3000 ms), `perf.slow-ttfb` (default 800 ms), and `perf.slower-than-baseline` findings via `--baseline <previous-report.json>`
 - HTTP connect and request timeouts (`--timeout-secs`, `[timing]` config); advisory only, scores unchanged
+- Later: browser-based metrics (LCP, INP, CLS) would need a headless browser and are not planned yet
 
 ## v0.5.0 (planned)
 

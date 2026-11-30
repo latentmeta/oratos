@@ -4,7 +4,7 @@ expression: format_markdown(&report)
 ---
 # Oratos Audit Report
 
-**Core Version:** 0.3.3
+**Core Version:** 0.4.0
 
 **Target:** `./examples/static_site`
 

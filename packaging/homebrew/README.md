@@ -6,7 +6,7 @@ Source of truth for the formula lives here. Publish by copying to
 Checksums for the current version come from the GitHub Release `SHA256SUMS` file. [`scripts/post-release.sh`](../../scripts/post-release.sh) writes them into this formula and publishes it to the tap:
 
 ```bash
-./scripts/post-release.sh --version 0.3.3 --checksums --publish-taps
+./scripts/post-release.sh --version 0.4.0 --checksums --publish-taps
 ```
 
 Users:

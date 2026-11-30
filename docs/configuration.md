@@ -59,6 +59,7 @@ Download timing is recorded for every URL page. Slow pages and slowdowns against
 ```toml
 [timing]
 slow_ms = 3000
+slow_ttfb_ms = 800
 regression_ratio = 1.5
 regression_min_ms = 300
 connect_timeout_secs = 10
@@ -69,6 +70,7 @@ timeout_secs = 30
 | Key | Description |
 |-----|-------------|
 | `slow_ms` | `perf.slow-response`: warning above this total download time, info above half of it (`0` disables; default 3000) |
+| `slow_ttfb_ms` | `perf.slow-ttfb`: info when the time to first byte exceeds this (`0` disables; default 800) |
 | `regression_ratio` | `perf.slower-than-baseline` needs the page to be at least this many times slower than the baseline (default 1.5) |
 | `regression_min_ms` | ...and at least this many ms slower (default 300), so fast pages do not flag on noise |
 | `connect_timeout_secs` | TCP connect timeout (default 10) |
@@ -77,7 +79,7 @@ timeout_secs = 30
 
 CLI equivalents: `--baseline <REPORT_JSON>`, `--slow-ms <MS>`, `--timeout-secs <SECS>`.
 
-Timeout failures stop a single-URL audit with an error; during a crawl the page is skipped. Warnings fail the run only under `--strict`; to keep `--strict` but ignore timing, add `ignore_rules = ["perf.slow-response", "perf.slower-than-baseline"]`.
+Timeout failures stop a single-URL audit with an error; during a crawl the page is skipped. Warnings fail the run only under `--strict`; to keep `--strict` but ignore timing, add `ignore_rules = ["perf.slow-response", "perf.slow-ttfb", "perf.slower-than-baseline"]`.
 
 **v0.1.x behavior:** without `oratos.toml` and without `--crawl`, a URL target still audits **one page** only.
 

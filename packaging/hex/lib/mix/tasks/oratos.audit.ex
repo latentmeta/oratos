@@ -10,6 +10,7 @@ defmodule Mix.Tasks.Oratos.Audit do
       mix oratos.audit ./priv/static --strict --format sarif --output reports/oratos.sarif
       mix oratos.audit ./priv/static --changed-only
       mix oratos.audit ./priv/static --badge-output docs/badges
+      mix oratos.audit https://example.com --baseline baseline.json
 
   When no target is given, defaults to `./priv/static` if that directory exists,
   otherwise `./dist`.

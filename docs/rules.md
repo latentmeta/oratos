@@ -59,4 +59,14 @@ Each finding uses a stable `rule_id` you can grep in reports or silence in futur
 | `llm.little-extractable-text` | Warning | Very little main-body text |
 | `llm.no-summary-candidate` | Info | No obvious summary paragraph |
 
-Implementation: `crates/oratos/src/audit/rules.rs`.
+## Performance hints (`perf.*`)
+
+Download-timing findings for **URL targets only** (local files have no timing). Category `performance_hint`: advisory, never counted in scores. See [reports](reports.md#download-timing).
+
+| Rule ID | Severity | Summary |
+|---------|----------|---------|
+| `perf.slow-response` | Warning / Info | Total download over `slow_ms` (default 3000 ms); Info above half of it |
+| `perf.slow-ttfb` | Info | Time to first byte over `slow_ttfb_ms` (default 800 ms) |
+| `perf.slower-than-baseline` | Warning | At least 1.5x and 300 ms slower than the page in a `--baseline` report |
+
+Implementation: `crates/oratos/src/audit/rules.rs` (page rules) and `crates/oratos/src/audit/timing.rs` (timing rules).

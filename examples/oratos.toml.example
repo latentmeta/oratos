@@ -22,6 +22,7 @@ use_sitemap = true
 # Download timing for URL targets (advisory; never changes scores)
 [timing]
 # slow_ms = 3000                # flag pages slower than this (0 disables)
+# slow_ttfb_ms = 800            # info when time to first byte exceeds this (0 disables)
 # regression_ratio = 1.5        # slower than baseline by this ratio...
 # regression_min_ms = 300       # ...and by at least this many ms
 # connect_timeout_secs = 10

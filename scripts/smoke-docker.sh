@@ -3,7 +3,7 @@
 # GitHub Release (install.sh), crates.io (cargo), PyPI (pip), npm, and Hex (mix).
 #
 #   ./scripts/smoke-docker.sh                      # version from Cargo.toml
-#   ./scripts/smoke-docker.sh --version 0.3.3
+#   ./scripts/smoke-docker.sh --version 0.4.0
 #   ./scripts/smoke-docker.sh --channels cargo,pip
 #   ./scripts/smoke-docker.sh --no-cache
 #

@@ -161,7 +161,7 @@ The Mix wrapper in [`packaging/hex`](../packaging/hex) is published as `:oratos`
 Consumers:
 
 ```elixir
-{:oratos, "~> 0.3.3", only: [:dev, :test], runtime: false}
+{:oratos, "~> 0.4.0", only: [:dev, :test], runtime: false}
 ```
 
 Then `mix oratos.audit ./priv/static`. See [packaging/hex/README.md](../packaging/hex/README.md).
@@ -171,7 +171,7 @@ Then `mix oratos.audit ./priv/static`. See [packaging/hex/README.md](../packagin
 When the Release workflow has published `SHA256SUMS`, fill the Homebrew and Scoop checksums and smoke-test the install channels:
 
 ```bash
-./scripts/post-release.sh --version 0.3.3
+./scripts/post-release.sh --version 0.4.0
 ```
 
 That updates `packaging/homebrew/oratos.rb` and `packaging/scoop/oratos.json`, pushes them to `latentmeta/homebrew-tap` and `latentmeta/scoop-bucket`, and installs through every channel available on this machine. Commit the checksum files with `--commit` (and `--push-to main` to push). See [CI/CD](ci.md#after-the-github-release).
@@ -184,7 +184,7 @@ Users can install the CLI with:
 cargo install oratos
 ```
 
-The library is available for programmatic use, e.g. `oratos = "0.3"` with `use oratos::{audit_pages, load_pages, ...}`.
+The library is available for programmatic use, e.g. `oratos = "0.4"` with `use oratos::{audit_pages, load_pages, ...}`.
 
 ## Version bumps
 

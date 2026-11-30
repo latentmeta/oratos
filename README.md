@@ -12,7 +12,7 @@
 
 Oratos audits and improves websites without owning your workflow. It works on local HTML directories, static exports, and live URLs — useful in CI/CD like Credo, Sobelow, Ruff, or Lighthouse CI.
 
-**v0.3.3** ships as a single Rust crate (CLI + library modules) with multi-ecosystem install paths that do **not** require Rust. API docs on [docs.rs](https://docs.rs/oratos) include this README.
+**v0.4.0** ships as a single Rust crate (CLI + library modules) with multi-ecosystem install paths that do **not** require Rust. API docs on [docs.rs](https://docs.rs/oratos) include this README.
 
 
 
@@ -61,7 +61,7 @@ npm install -D @latentmeta/oratos       # npm
 
 ```elixir
 # mix.exs — only: [:dev, :test], runtime: false
-{:oratos, "~> 0.3", only: [:dev, :test], runtime: false}
+{:oratos, "~> 0.4", only: [:dev, :test], runtime: false}
 # then: mix oratos.audit ./priv/static
 ```
 
@@ -121,6 +121,7 @@ oratos prompt phoenix <file-or-url> [--output PATH]
 - **Accessibility** — alt text, `lang`, landmarks, form labels, link text
 - **Structured data** — JSON-LD presence and syntax, WebPage/BreadcrumbList/ImageObject hints
 - **LLM readiness** — `llms.txt`, extractable text, summaries, image descriptions
+- **Download timing** (URL targets) — first-byte and total download time per page, with advisory warnings for slow pages and for pages slower than a previous report (`--baseline`). Never affects scores.
 
 Scores are 0–100 per category. Overall score uses weights: SEO 30%, Accessibility 25%, Structured Data 25%, LLM Readiness 20%. Penalties: error −10, warning −5, info −1 (per category).
 
@@ -144,7 +145,7 @@ Use Oratos from Rust without shelling out to the CLI:
 
 ```toml
 [dependencies]
-oratos = "0.3"
+oratos = "0.4"
 ```
 
 ```rust,no_run
@@ -159,7 +160,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/architecture.md) for module layout. Upgrading from v0.2 split crates? See [v0.3.0 release notes](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.3.0.md#upgrade-from-v020). Latest patch notes: [v0.3.3](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.3.3.md).
+See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/architecture.md) for module layout. Upgrading from v0.2 split crates? See [v0.3.0 release notes](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.3.0.md#upgrade-from-v020). Latest release notes: [v0.4.0](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.4.0.md).
 
 ## Documentation
 
@@ -176,7 +177,7 @@ See [docs/architecture.md](https://github.com/latentmeta/oratos/blob/main/docs/a
 - [Tutorials](https://github.com/latentmeta/oratos/tree/main/docs/tutorials)
 - [Publishing to crates.io](https://github.com/latentmeta/oratos/blob/main/docs/publishing.md)
 - [Roadmap](https://github.com/latentmeta/oratos/blob/main/docs/roadmap.md)
-- [Release notes (v0.3.3)](https://github.com/latentmeta/oratos/blob/main/release-notes-v0.3.3.md)
+- [Release notes (v0.4.0)](https://github.com/latentmeta/oratos/blob/main/docs/release-notes-v0.4.0.md)
 - [pre-commit](https://github.com/latentmeta/oratos/blob/main/docs/integrations/pre-commit.md) · [Node/Python](https://github.com/latentmeta/oratos/blob/main/docs/integrations/node-python.md)
 
 ## Development

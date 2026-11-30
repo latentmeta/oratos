@@ -10,7 +10,7 @@ Install options: [install.md](install.md).
 - uses: actions/checkout@v4
 - uses: latentmeta/oratos/.github/actions/setup-oratos@main
   with:
-    version: "0.3.3"   # omit for latest
+    version: "0.4.0"   # omit for latest
 - run: oratos audit ./priv/static --fail-under 85
 ```
 
@@ -109,7 +109,7 @@ URL audits report per-page download time and can warn when a page is slower than
     path: oratos.json
 ```
 
-A missing or unreadable baseline only prints a warning. Findings are advisory (`perf.slow-response`, `perf.slower-than-baseline`) and never change scores; they fail the run only with `--strict`, so ignore them via `ignore_rules` if you gate on `--strict`. CI and CDN noise is real: keep baselines from the same runner type and treat a single warning as a prompt to re-run.
+A missing or unreadable baseline only prints a warning. Findings are advisory (`perf.slow-response`, `perf.slow-ttfb`, `perf.slower-than-baseline`) and never change scores; they fail the run only with `--strict`, so ignore them via `ignore_rules` if you gate on `--strict`. CI and CDN noise is real: keep baselines from the same runner type and treat a single warning as a prompt to re-run.
 
 For human-readable PR review, add a JSON or HTML report the same way:
 
@@ -160,9 +160,9 @@ Tag pushes (`v*`) trigger the release workflow. Configure:
 Run the same steps locally after the release assets exist:
 
 ```bash
-./scripts/post-release.sh --version 0.3.3 --checksums
-./scripts/post-release.sh --version 0.3.3 --publish-taps
-./scripts/post-release.sh --version 0.3.3 --smoke
+./scripts/post-release.sh --version 0.4.0 --checksums
+./scripts/post-release.sh --version 0.4.0 --publish-taps
+./scripts/post-release.sh --version 0.4.0 --smoke
 ```
 
 `--commit` and `--push-to main` record the checksums in this repo. With no step flags, the script updates checksums, publishes the tap and bucket, and runs the smoke tests. It does not commit unless you pass `--commit`.

@@ -21,7 +21,7 @@ Scored categories in v0.1.0:
 - Structured Data
 - LLM Readiness
 
-`PerformanceHint` is currently informational and not a separately weighted category.
+`PerformanceHint` is informational and not a separately weighted category: download-timing findings (`perf.*`) never change scores.
 
 ## Overall score
 
