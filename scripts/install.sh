@@ -106,8 +106,11 @@ main() {
   fi
 
   archive_name="oratos-${VERSION}-${platform}.${archive_ext}"
-  tmp="$(mktemp -d)"
-  trap 'rm -rf "${tmp}"' EXIT
+  # Keep the temp dir in a global: the EXIT trap runs after main() returns,
+  # when locals such as `tmp` are no longer set.
+  TMP_DIR="$(mktemp -d)"
+  tmp="${TMP_DIR}"
+  trap 'rm -rf "${TMP_DIR:-}"' EXIT
 
   echo "Installing Oratos ${VERSION} (${platform}) → ${INSTALL_DIR}"
   download "https://github.com/${REPO}/releases/download/${VERSION}/${archive_name}" \
@@ -136,10 +139,16 @@ main() {
 
   install -m 0755 "${tmp}/${bin_name}" "${INSTALL_DIR}/${bin_name}"
   echo "Installed ${INSTALL_DIR}/${bin_name}"
-  if ! command -v oratos >/dev/null 2>&1; then
+
+  # Check the binary we just installed, not whatever `oratos` is first on PATH.
+  "${INSTALL_DIR}/${bin_name}" --version
+
+  local resolved
+  resolved="$(command -v oratos 2>/dev/null || true)"
+  if [[ -z "${resolved}" ]]; then
     echo "Add ${INSTALL_DIR} to your PATH, then run: oratos --version"
-  else
-    oratos --version || true
+  elif [[ "${resolved}" != "${INSTALL_DIR}/${bin_name}" ]]; then
+    echo "warning: 'oratos' on PATH is ${resolved}, not ${INSTALL_DIR}/${bin_name}" >&2
   fi
 }
 

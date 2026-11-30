@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/latentmeta/oratos/releases/download/v0.3.3/oratos-v0.3.3-windows-x86_64.zip",
-      "hash": "REPLACE_AFTER_RELEASE"
+      "hash": "d3c11ba8f02969c588aab617f45f454203d80ae53e3f7087a9b6099e3e96771b"
     }
   },
   "bin": "oratos.exe",
