@@ -31,7 +31,7 @@ Oratos exits with status `1` when a gate fails (`--fail-under`, `--strict`) or w
   run: oratos audit ./dist --fail-under 85 --strict
 ```
 
-A complete, copy-paste workflow is in [`.github/workflows/oratos-audit-example.yml`](../.github/workflows/oratos-audit-example.yml).
+A complete example workflow is in [`.github/workflows/oratos-audit-example.yml`](../.github/workflows/oratos-audit-example.yml). It runs in the Oratos repo and uses the local action from the checkout. When you copy it, replace that `uses:` line with the pinned `latentmeta/oratos/.github/actions/setup-oratos@v0.4.0` form shown above.
 
 ## GitLab CI
 
