@@ -8,6 +8,9 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/latentmeta/oratos/blob/main/LICENSE)
 [![MSRV](https://img.shields.io/badge/MSRV-1.74-blue)](https://github.com/latentmeta/oratos/blob/main/Cargo.toml)
 
+<img width="600" height="335" alt="oratos" src="https://github.com/user-attachments/assets/b18036c6-08e4-4c71-ae92-1b72d8d0c212" />
+
+
 **Website visibility intelligence** for SEO, accessibility, structured metadata, and AI readiness.
 
 Oratos audits and improves websites without owning your workflow. It works on local HTML directories, static exports, and live URLs — useful in CI/CD like Credo, Sobelow, Ruff, or Lighthouse CI.
