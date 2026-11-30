@@ -1,20 +1,73 @@
 # CI/CD
 
-Oratos is designed to run as a quality gate in CI. **Prefer installing a release binary** — do not require Rust in consumer pipelines.
+Oratos is a command-line tool for CI/CD. Add it as one step in the pipeline that builds your website, so every build is checked for SEO, accessibility, structured data and AI readiness before it ships. **It needs no Rust toolchain:** install a release binary.
 
 Install options: [install.md](install.md).
 
-## Official setup action
+## Where Oratos fits
+
+Run it after the step that produces the HTML (a static build, a Phoenix prerender, a `dist/` folder) and before deploy:
+
+```text
+checkout → build site → oratos audit → test → deploy
+```
+
+- **Local output:** audit the built directory (`./dist`, `./priv/static`, `public/`). This is fast and needs no network.
+- **Live site:** audit a URL after deploy to staging or preview, with `--crawl` for several pages. This also records download timing (see [Download timing regression in CI](#download-timing-regression-in-ci)).
+
+Oratos exits with status `1` when a gate fails (`--fail-under`, `--strict`) or when the audit itself errors. That is what makes the job red. Reports are written with `--format sarif`, `json`, `html` or `markdown` and uploaded as artifacts.
+
+## GitHub Actions
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: latentmeta/oratos/.github/actions/setup-oratos@main
+- name: Install Oratos
+  uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
   with:
-    version: "0.3.3"   # omit for latest
-- run: oratos audit ./priv/static --fail-under 85
+    version: "0.4.0"   # omit for latest
+- name: Build site
+  run: npm ci && npm run build
+- name: Oratos audit
+  run: oratos audit ./dist --fail-under 85 --strict
 ```
 
-Example consumer workflow: [`.github/workflows/oratos-audit-example.yml`](../.github/workflows/oratos-audit-example.yml).
+A complete example workflow is in [`.github/workflows/oratos-audit-example.yml`](../.github/workflows/oratos-audit-example.yml). It runs in the Oratos repo and uses the local action from the checkout. When you copy it, replace that `uses:` line with the pinned `latentmeta/oratos/.github/actions/setup-oratos@v0.4.0` form shown above.
+
+## GitLab CI
+
+This assumes an earlier `build` job wrote the site to `public/` and passed it on as an artifact. The install script needs `curl` and `tar`, so the job uses an image that has them. Change the image if your runners already provide them.
+
+```yaml
+oratos-audit:
+  stage: test
+  image: debian:bookworm-slim
+  dependencies: [build]
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+    - curl -fsSL https://raw.githubusercontent.com/latentmeta/oratos/v0.4.0/scripts/install.sh | ORATOS_VERSION=v0.4.0 ORATOS_INSTALL_DIR=/usr/local/bin sh
+  script:
+    - oratos audit public --fail-under 85 --format sarif --output oratos.sarif
+  artifacts:
+    when: always
+    paths:
+      - oratos.sarif
+```
+
+## Any other CI (shell)
+
+The same two steps work in Jenkins, Buildkite, CircleCI, Azure Pipelines or a plain server cron job:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/latentmeta/oratos/v0.4.0/scripts/install.sh | ORATOS_VERSION=v0.4.0 sh
+export PATH="$HOME/.local/bin:$PATH"   # the installer's default directory
+oratos audit ./dist --fail-under 85 --strict
+```
+
+Set `ORATOS_INSTALL_DIR` to change the install location. Use `--format sarif --output <file>` to produce a report file for your CI's artifact step.
+
+## Pinning the version
+
+Pin the action and install script to a release tag (`@v0.4.0`), so a new Oratos release cannot change your build. Use `@main` only to test unreleased changes. Bump the tag when you upgrade. Check the [CHANGELOG](../CHANGELOG.md) for behavior changes first.
 
 ## Oratos project CI workflows
 
@@ -51,7 +104,7 @@ oratos audit ./priv/static --format sarif --output reports/oratos.sarif
 Upload the report as a workflow artifact (or feed it to GitHub Code Scanning when configured):
 
 ```yaml
-- uses: latentmeta/oratos/.github/actions/setup-oratos@main
+- uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
 - name: Oratos audit
   run: oratos audit ./priv/static --format sarif --output oratos.sarif
 
@@ -109,7 +162,7 @@ URL audits report per-page download time and can warn when a page is slower than
     path: oratos.json
 ```
 
-A missing or unreadable baseline only prints a warning. Findings are advisory (`perf.slow-response`, `perf.slower-than-baseline`) and never change scores; they fail the run only with `--strict`, so ignore them via `ignore_rules` if you gate on `--strict`. CI and CDN noise is real: keep baselines from the same runner type and treat a single warning as a prompt to re-run.
+A missing or unreadable baseline only prints a warning. Findings are advisory (`perf.slow-response`, `perf.slow-ttfb`, `perf.slower-than-baseline`) and never change scores; they fail the run only with `--strict`, so ignore them via `ignore_rules` if you gate on `--strict`. CI and CDN noise is real: keep baselines from the same runner type and treat a single warning as a prompt to re-run.
 
 For human-readable PR review, add a JSON or HTML report the same way:
 
@@ -160,9 +213,9 @@ Tag pushes (`v*`) trigger the release workflow. Configure:
 Run the same steps locally after the release assets exist:
 
 ```bash
-./scripts/post-release.sh --version 0.3.3 --checksums
-./scripts/post-release.sh --version 0.3.3 --publish-taps
-./scripts/post-release.sh --version 0.3.3 --smoke
+./scripts/post-release.sh --version 0.4.0 --checksums
+./scripts/post-release.sh --version 0.4.0 --publish-taps
+./scripts/post-release.sh --version 0.4.0 --smoke
 ```
 
 `--commit` and `--push-to main` record the checksums in this repo. With no step flags, the script updates checksums, publishes the tap and bucket, and runs the smoke tests. It does not commit unless you pass `--commit`.

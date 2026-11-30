@@ -12,7 +12,7 @@ Oratos is a **native CLI** managed by this Hex package. On first use it download
 # mix.exs — audit tooling only; omit from production releases
 defp deps do
   [
-    {:oratos, "~> 0.3.3", only: [:dev, :test], runtime: false}
+    {:oratos, "~> 0.4.0", only: [:dev, :test], runtime: false}
   ]
 end
 ```
@@ -93,6 +93,9 @@ Useful flags:
 | `--badge-output PATH` | Write score SVG badge(s) (`.svg` file or directory) |
 | `--config PATH` | Load `oratos.toml` (ignore rules, crawl, defaults) |
 | `--crawl` | Multi-page crawl when the target is a URL |
+| `--baseline REPORT_JSON` | Compare URL download times with a previous JSON report (warns when slower) |
+| `--slow-ms MS` | Flag URL pages slower than this many ms (default 3000; `0` disables) |
+| `--timeout-secs SECS` | Overall HTTP timeout for URL targets (default 30) |
 
 ### `mix oratos`
 
@@ -144,7 +147,7 @@ Controls **how the CLI binary is obtained**, not audit rules:
 # config/config.exs
 config :oratos,
   # CLI release to download (without leading "v")
-  version: "0.3.3",
+  version: "0.4.0",
   # Use an existing binary instead of downloading:
   # path: "/usr/local/bin/oratos",
   # Prefer `oratos` on PATH when present:
@@ -168,7 +171,7 @@ config :oratos,
 - run: mix oratos.audit ./priv/static --fail-under 85 --format sarif --output oratos.sarif
 
 # Option B — install CLI on PATH (no Hex download step)
-# - uses: latentmeta/oratos/.github/actions/setup-oratos@v0.3.3
+# - uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
 # - run: oratos audit ./priv/static --fail-under 85
 
 - uses: actions/upload-artifact@v4

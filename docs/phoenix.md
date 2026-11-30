@@ -12,7 +12,7 @@ Add the Oratos Mix wrapper (manages the CLI binary):
 # mix.exs — audit tooling only; not shipped in production
 defp deps do
   [
-    {:oratos, "~> 0.3.3", only: [:dev, :test], runtime: false}
+    {:oratos, "~> 0.4.0", only: [:dev, :test], runtime: false}
     # {:oratos, path: "../oratos/packaging/hex", only: [:dev, :test], runtime: false}
   ]
 end
@@ -66,7 +66,7 @@ aliases: [
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: latentmeta/oratos/.github/actions/setup-oratos@main
+- uses: latentmeta/oratos/.github/actions/setup-oratos@v0.4.0
 - name: Build Phoenix assets
   run: mix assets.deploy
 - name: Digest assets

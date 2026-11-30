@@ -2,9 +2,9 @@
 # After a GitHub Release exists, fill Homebrew/Scoop checksums from SHA256SUMS,
 # publish those files to the tap and bucket repos, and smoke-test install channels.
 #
-#   ./scripts/post-release.sh --version 0.3.3
-#   ./scripts/post-release.sh --version 0.3.3 --checksums --commit --push-to main
-#   ./scripts/post-release.sh --dry-run --version 0.3.3
+#   ./scripts/post-release.sh --version 0.4.0
+#   ./scripts/post-release.sh --version 0.4.0 --checksums --commit --push-to main
+#   ./scripts/post-release.sh --dry-run --version 0.4.0
 #
 # Checksums and tap pushes run only when you pass the matching flag, or when
 # you pass no step flags (then checksums, tap publish, and smoke all run).

@@ -2,21 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.4.0] - 2026-11-30
 
 ### Added
 
 - **Page download timing:** URL audits record per-page `fetch` timing (`ttfb_ms`, `total_ms`, `bytes`, `status`) in JSON (`pages[].page.fetch`) and in the console, Markdown, and HTML reports; local files and directories are unchanged
-- **Timing findings** (category `performance_hint`, never counted in scores): `perf.slow-response` (warning above `--slow-ms`, default 3000; info above half) and `perf.slower-than-baseline` (at least 1.5x and 300 ms slower than the baseline)
+- **Timing findings** (category `performance_hint`, never counted in scores): `perf.slow-response` (warning above `--slow-ms`, default 3000; info above half), `perf.slow-ttfb` (info above 800 ms time to first byte), and `perf.slower-than-baseline` (at least 1.5x and 300 ms slower than the baseline)
 - `oratos audit --baseline <REPORT_JSON>` compares URL download times with a previous JSON report; a missing or malformed baseline is a warning, not an error
-- `--slow-ms`, `--timeout-secs`, and a `[timing]` section in `oratos.toml` (`slow_ms`, `regression_ratio`, `regression_min_ms`, `connect_timeout_secs`, `timeout_secs`, `baseline`)
+- `--slow-ms`, `--timeout-secs`, and a `[timing]` section in `oratos.toml` (`slow_ms`, `slow_ttfb_ms`, `regression_ratio`, `regression_min_ms`, `connect_timeout_secs`, `timeout_secs`, `baseline`)
 - Library API: `audit_pages_with`, `TimingOptions`, `timing_findings`, `BaselineTimings`, `FetchTiming`, `HttpTimeouts`, `TimingConfig`; `LoadOptions` gains `timeouts`
-- Docs: timing sections in [reports](docs/reports.md), [configuration](docs/configuration.md), [CI](docs/ci.md), and [JSON schema](docs/json-schema.md)
+- Console report: the "Download timing" block sits in the summary directly under the scores
+- Hex wrapper docs list `--baseline`, `--slow-ms`, and `--timeout-secs`
+- Docs: `perf.*` rules in the [rule catalog](docs/rules.md); timing sections in [reports](docs/reports.md), [configuration](docs/configuration.md), [CI](docs/ci.md), and [JSON schema](docs/json-schema.md)
 
 ### Changed
 
 - HTTP fetches now have a 10 s connect timeout and a 30 s overall timeout by default (previously none)
 - Roadmap: LLM provider work moves to v0.5.0; Phoenix and packaging items move to v0.6.0
+- Report `core_version` is now `0.4.0`
 
 ## [0.3.3] - 2026-11-29
 

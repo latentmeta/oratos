@@ -1,11 +1,11 @@
 {
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Website visibility intelligence for SEO, accessibility, structured data, and AI readiness",
   "homepage": "https://github.com/latentmeta/oratos",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/latentmeta/oratos/releases/download/v0.3.3/oratos-v0.3.3-windows-x86_64.zip",
+      "url": "https://github.com/latentmeta/oratos/releases/download/v0.4.0/oratos-v0.4.0-windows-x86_64.zip",
       "hash": "d3c11ba8f02969c588aab617f45f454203d80ae53e3f7087a9b6099e3e96771b"
     }
   },

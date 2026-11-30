@@ -51,9 +51,10 @@ If you want to upload SARIF to GitHub code scanning, you can add a step using `g
 
 URL audits record how long each page took to download (first byte, total, size, HTTP status). Console, Markdown, and HTML reports show a "Download timing" section, and JSON includes `pages[].page.fetch` (see [json-schema.md](json-schema.md)). Local files and directories have no timing.
 
-Two advisory findings (category `performance_hint`, never counted in scores):
+Three advisory findings (category `performance_hint`, never counted in scores):
 
 - `perf.slow-response`: warning when the total download time exceeds `--slow-ms` (default 3000), info above half of that
+- `perf.slow-ttfb`: info when the time to first byte exceeds 800 ms (Google's "good" TTFB guidance; `slow_ttfb_ms` in `[timing]`)
 - `perf.slower-than-baseline`: warning when a page is at least 1.5x and 300 ms slower than in a previous JSON report passed with `--baseline`
 
 ```bash
@@ -61,6 +62,8 @@ oratos audit https://example.com --format json --output baseline.json
 # later
 oratos audit https://example.com --baseline baseline.json
 ```
+
+Oratos measures HTTP download time of the HTML document. It does not measure rendering metrics such as LCP, INP, or CLS, which need a real browser.
 
 Thresholds and timeouts live in the `[timing]` section of [configuration.md](configuration.md#timing-section-url-targets). Timing is a hint, not a benchmark: compare against a baseline from the same runner type and re-run before acting on a single warning.
 
